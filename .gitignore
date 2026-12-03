@@ -1,0 +1,9 @@
+/data/raw/
+/outputs/
+/test/
+/.venv/
+/data/reference/data_dictionary_trip_records_green.pdf
+/Курсовая_Зелёное_такси_Нью-Йорка.docx
+~$*
+__pycache__/
+.ipynb_checkpoints/
