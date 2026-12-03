@@ -24,6 +24,7 @@
 - [Отчёт Power BI](dashboard/green_taxi_report.pbix)
 - [Ноутбук с проверками и сборкой базы](notebook/01_analysis.ipynb)
 - [SQL подготовки поездок](sql/prepare_trips.sql)
+- [Готовая база DuckDB](outputs/green_taxi.duckdb)
 - [Справочник зон TLC](data/reference/taxi_zone_lookup.csv)
 
 ```text
@@ -31,13 +32,14 @@ nyc-green-taxi-analysis/
 ├── dashboard/green_taxi_report.pbix
 ├── data/reference/taxi_zone_lookup.csv
 ├── notebook/01_analysis.ipynb
+├── outputs/green_taxi.duckdb
 ├── sql/prepare_trips.sql
 ├── .gitignore
 ├── README.md
 └── requirements.txt
 ```
 
-Для повторной сборки скачайте исходные файлы в `data/raw/`. Ноутбук создаст `outputs/green_taxi.duckdb`. Эти каталоги служат для локальной работы.
+Готовая база находится в `outputs/green_taxi.duckdb`. Для повторной сборки скачайте исходные файлы в `data/raw/` и запустите ноутбук.
 
 ## Источник данных
 
@@ -48,7 +50,7 @@ nyc-green-taxi-analysis/
 | 2022/23 | [2022-12](https://d37ci6vzurychx.cloudfront.net/trip-data/green_tripdata_2022-12.parquet) | [2023-01](https://d37ci6vzurychx.cloudfront.net/trip-data/green_tripdata_2023-01.parquet) | [2023-02](https://d37ci6vzurychx.cloudfront.net/trip-data/green_tripdata_2023-02.parquet) |
 | 2023/24 | [2023-12](https://d37ci6vzurychx.cloudfront.net/trip-data/green_tripdata_2023-12.parquet) | [2024-01](https://d37ci6vzurychx.cloudfront.net/trip-data/green_tripdata_2024-01.parquet) | [2024-02](https://d37ci6vzurychx.cloudfront.net/trip-data/green_tripdata_2024-02.parquet) |
 
-Ноутбук объединяет 379 802 исходные строки. При подготовке исключаются 58 поездок, начавшихся вне месяца исходного файла. В итоговой таблице `trips` остаётся 379 744 строки и 33 столбца. Названия районов посадки и высадки добавляются по кодам зон из справочника.
+Ноутбук объединяет 379 802 исходные строки. При подготовке исключаются 58 поездок, начавшихся вне месяца исходного файла. В итоговой таблице `trips` остаётся 379 744 строки и 31 столбец. Названия районов посадки и высадки добавляются по кодам зон из справочника.
 
 ## Открытие отчёта Power BI
 
@@ -61,7 +63,7 @@ nyc-green-taxi-analysis/
 
 2. Откройте `dashboard/green_taxi_report.pbix` в Power BI Desktop. Для просмотра достаточно сохранённой в файле модели.
 3. Перейдите на страницы **Описание**, **Сравнение двух зим**, **Активность поездок** и **Районы и оплата**. На трёх аналитических страницах доступны фильтры по зиме, месяцу, району посадки и тарифу.
-4. Для обновления сначала соберите базу по инструкции ниже. Затем настройте в Windows источник ODBC с именем `GreenTaxi`, используя драйвер DuckDB и абсолютный путь к `outputs/green_taxi.duckdb`. Откройте отчёт и нажмите **Обновить**. Power BI импортирует таблицу `trips`. [Подключение через ODBC в Power Query](https://learn.microsoft.com/en-us/power-query/connectors/odbc)
+4. Для обновления из готовой базы настройте в Windows источник ODBC с именем `GreenTaxi`, используя драйвер DuckDB и абсолютный путь к `outputs/green_taxi.duckdb`. Откройте отчёт и нажмите **Обновить**. Power BI импортирует таблицу `trips`. [Подключение через ODBC в Power Query](https://learn.microsoft.com/en-us/power-query/connectors/odbc)
 
 ## Повторная подготовка базы
 
@@ -73,7 +75,7 @@ nyc-green-taxi-analysis/
    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
    ```
 
-3. Откройте `notebook/01_analysis.ipynb` в Jupyter или VS Code с расширением Jupyter и выберите ядро из `.venv`. Пути в ноутбуке отсчитываются от корня проекта. Если `%pwd` показывает каталог `notebook`, выполните `%cd ..` в отдельной ячейке перед запуском. Для запуска через JupyterLab его можно установить командой `python -m pip install jupyterlab` в том же окружении.
+3. Откройте `notebook/01_analysis.ipynb` в Jupyter или VS Code с расширением Jupyter и выберите ядро из `.venv`. Рабочей папкой для запуска должен быть каталог `notebook`. Если рабочая папка Jupyter совпадает с корнем проекта, перед запуском выполните `%cd notebook` в отдельной ячейке. Для запуска через JupyterLab его можно установить командой `python -m pip install jupyterlab` в том же окружении.
 4. Выполните ячейки сверху вниз. Сначала pandas читает Parquet через PyArrow и показывает пропуски, частоты кодов и результаты соединения со справочником. Затем ноутбук передаёт данные в DuckDB и запускает `sql/prepare_trips.sql`. Последняя ячейка выводит количество поездок и пропуски в итоговых полях.
 
 Скрипт подготовки выполняется из ноутбука, который регистрирует таблицы `source_trips_df` и `zones_df` для запросов DuckDB. После сборки можно открыть базу и проверить результат запросами:

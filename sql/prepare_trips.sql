@@ -45,8 +45,6 @@ LEFT JOIN taxi_zones AS do_zone ON t.dropoff_zone_id = do_zone.location_id;
 CREATE OR REPLACE TABLE trips AS
 SELECT
     *,
-    pickup_borough AS pickup_borough_label,
-    dropoff_borough AS dropoff_borough_label,
     COALESCE(CAST(rate_code AS VARCHAR), 'Пропуск') AS rate_label,
     CASE WHEN distance_miles > 0 AND distance_miles <= 100
         THEN distance_miles * 1.609344 END AS distance_km,

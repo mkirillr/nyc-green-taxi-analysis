@@ -1,5 +1,6 @@
 /data/raw/
-/outputs/
+/outputs/*
+!/outputs/green_taxi.duckdb
 /test/
 /.venv/
 /data/reference/data_dictionary_trip_records_green.pdf
